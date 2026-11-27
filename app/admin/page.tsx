@@ -8,7 +8,7 @@ type Enroll = { id: string; student_id: string; status: string; starts_at: strin
 type Expected = { id: string; full_name: string; created_at: string };
 
 function dstr(d: Date) { return d.toISOString().slice(0, 10); }
-function addMonths(d: Date, m: number) { const x = new Date(d); x.setMonth(x.getMonth() + m); return x; }
+function addMonths(d: Date, m: number) { const x = new Date(d); const day = x.getDate(); x.setMonth(x.getMonth() + m); if (x.getDate() !== day) x.setDate(0); return x; }
 function fmt(t: string | null) { return t ? new Date(t).toLocaleDateString("ar-EG") + " " + new Date(t).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "—"; }
 
 export default function Admin() {
