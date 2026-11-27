@@ -11,6 +11,7 @@ export default function Course() {
   const [enrolled, setEnrolled] = useState(false);
   const [logged, setLogged] = useState(false);
   const [msg, setMsg] = useState("");
+  const [urls, setUrls] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     const { data: s } = await supabase.auth.getSession();
@@ -24,6 +25,19 @@ export default function Course() {
     // RLS returns lectures only for enrolled students
     const { data: l } = await supabase.from("lectures").select("*").eq("course_id", id).order("position");
     setLectures(l ?? []);
+    // Private files: video_url holds the path inside the private "materials" bucket
+    // (folder = course id). Public links (http...) are used as-is, e.g. the intro preview.
+    const resolved: Record<string, string> = {};
+    for (const lec of l ?? []) {
+      if (!lec.video_url) continue;
+      if (/^https?:\/\//.test(lec.video_url)) {
+        resolved[lec.id] = lec.video_url;
+      } else {
+        const { data } = await supabase.storage.from("materials").createSignedUrl(lec.video_url, 3600);
+        if (data?.signedUrl) resolved[lec.id] = data.signedUrl;
+      }
+    }
+    setUrls(resolved);
   }, [id]);
   useEffect(() => { load(); }, [load]);
 
@@ -54,7 +68,7 @@ export default function Course() {
             <li key={l.id} className="card">
               <b>{l.title}</b>
               <div className="flex gap-3 text-sm underline">
-                {l.video_url && <a href={l.video_url} target="_blank" rel="noreferrer">فيديو</a>}
+                {l.video_url && urls[l.id] && <a href={urls[l.id]} target="_blank" rel="noreferrer">فيديو</a>}
                 {l.zoom_url && <a href={l.zoom_url} target="_blank" rel="noreferrer">Zoom</a>}
               </div>
             </li>
