@@ -13,7 +13,7 @@ export default function Nav() {
   return (
     <header className="bg-navy text-beige sticky top-0 z-10">
       <div className="max-w-5xl mx-auto flex items-center gap-4 p-3 overflow-x-auto whitespace-nowrap">
-        <Link href="/" className="font-extrabold text-gold text-xl">مِعيار</Link>
+        <Link href="/" className="flex items-center"><img src="/logo.png" alt="مِعيار MEYAR" className="h-9 w-auto" /></Link>
         <Link href="/subjects">المواد الجامعية</Link>
         <Link href="/dashboard">لوحتي</Link>
         <div className="flex-1" />
