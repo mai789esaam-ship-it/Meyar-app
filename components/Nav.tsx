@@ -5,9 +5,21 @@ import { supabase } from "@/lib/supabase";
 
 export default function Nav() {
   const [email, setEmail] = useState<string | null>(null);
+  const [admin, setAdmin] = useState(false);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? null));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setEmail(s?.user.email ?? null));
+    const loadRole = async (uid?: string) => {
+      if (!uid) { setAdmin(false); return; }
+      const { data } = await supabase.from("profiles").select("role").eq("id", uid).single();
+      setAdmin(data?.role === "admin");
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      setEmail(data.session?.user.email ?? null);
+      loadRole(data.session?.user.id);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => {
+      setEmail(s?.user.email ?? null);
+      loadRole(s?.user.id);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
   return (
@@ -16,6 +28,7 @@ export default function Nav() {
         <Link href="/" className="flex items-center"><img src="/logo.png" alt="مِعيار MEYAR" className="h-9 w-auto" /></Link>
         <Link href="/subjects">المواد الجامعية</Link>
         <Link href="/dashboard">لوحتي</Link>
+        {admin && <Link href="/admin" className="text-gold font-bold">الإدارة</Link>}
         <div className="flex-1" />
         {email ? (
           <button className="text-gold" onClick={() => supabase.auth.signOut()}>خروج</button>
