@@ -68,7 +68,7 @@ function subjectIcon(name: string) {
   if (name.includes("ملكية") || name.includes("عقار") || name.includes("تأمين")) return <HouseIcon />;
   if (name.includes("مدني") || name.includes("دستوري") || name.includes("مرافعات")) return <LandmarkIcon />;
   if (name.includes("دولي")) return <GlobeIcon />;
-  if (name.includes("جنائي") || name.includes("جنائية")) return <GavelIcon />;
+  if (name.includes("جنائي") || name.includes("جنائية") || name.includes("إجرام") || name.includes("عقاب")) return <GavelIcon />;
   if (name.includes("ضريب")) return <ReceiptIcon />;
   if (name.includes("لغة") || name.includes("أجنبية")) return <TranslateIcon />;
   return <BookIcon />;
