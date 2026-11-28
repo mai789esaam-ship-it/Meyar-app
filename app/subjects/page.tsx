@@ -32,6 +32,30 @@ const LandmarkIcon = () => (
     <path d="M3 12h18" /><path d="M12 3l9 6H3l9-6z" />
   </Icon>
 );
+const GlobeIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17" /><path d="M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.2-4-8.5s1.4-6.2 4-8.5z" />
+  </Icon>
+);
+const GavelIcon = () => (
+  <Icon>
+    <path d="M13 6l5 5" /><path d="M11 8l5-5 3 3-5 5-3-3z" />
+    <path d="M12.5 11.5L5 19" /><path d="M3 21h9" />
+  </Icon>
+);
+const ReceiptIcon = () => (
+  <Icon>
+    <path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z" />
+    <path d="M9 8l6 6" /><path d="M9.5 8.5h.01" /><path d="M14.5 13.5h.01" />
+  </Icon>
+);
+const TranslateIcon = () => (
+  <Icon>
+    <path d="M4 6h8" /><path d="M8 4v2c0 3.5-2 6.5-4.5 8" /><path d="M5 10c1.5 2 3.5 3.5 6 4" />
+    <path d="M12.5 20l3.5-8 3.5 8" /><path d="M13.8 17h4.4" />
+  </Icon>
+);
 const BookIcon = () => (
   <Icon>
     <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5a2.5 2.5 0 0 0-2.5 2.5v-15z" />
@@ -42,7 +66,11 @@ const BookIcon = () => (
 function subjectIcon(name: string) {
   if (name.includes("مدخل")) return <ScalesIcon />;
   if (name.includes("ملكية") || name.includes("عقار") || name.includes("تأمين")) return <HouseIcon />;
-  if (name.includes("مدني") || name.includes("دستوري")) return <LandmarkIcon />;
+  if (name.includes("مدني") || name.includes("دستوري") || name.includes("مرافعات")) return <LandmarkIcon />;
+  if (name.includes("دولي")) return <GlobeIcon />;
+  if (name.includes("جنائي") || name.includes("جنائية")) return <GavelIcon />;
+  if (name.includes("ضريب")) return <ReceiptIcon />;
+  if (name.includes("لغة") || name.includes("أجنبية")) return <TranslateIcon />;
   return <BookIcon />;
 }
 
