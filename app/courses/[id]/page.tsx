@@ -68,7 +68,7 @@ export default function Course() {
             <li key={l.id} className="card">
               <b>{l.title}</b>
               <div className="flex gap-3 text-sm underline">
-                {l.video_url && urls[l.id] && <a href={urls[l.id]} target="_blank" rel="noreferrer">فيديو</a>}
+                {l.video_url && urls[l.id] && <video src={urls[l.id]} controls controlsList="nodownload" playsInline preload="metadata" className="w-full rounded-lg bg-black mt-2" />}
                 {l.zoom_url && <a href={l.zoom_url} target="_blank" rel="noreferrer">Zoom</a>}
               </div>
             </li>
