@@ -16,3 +16,6 @@ npm run dev     # http://localhost:3000
 ## Supabase settings (Authentication > URL Configuration)
 Site URL = your Vercel URL; add it and <url>/auth/update to Redirect URLs.
 For quick testing you may turn off "Confirm email" under Providers > Email.
+
+
+Analytics: Vercel Web Analytics enabled (Vercel > project > Analytics).
