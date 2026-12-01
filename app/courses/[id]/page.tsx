@@ -22,7 +22,8 @@ export default function Course() {
     const { data: c } = await supabase.from("courses").select("*").eq("id", id).single();
     setCourse(c);
     if (s.session) {
-      const { data: e } = await supabase.from("enrollments").select("id").eq("course_id", id).maybeSingle();
+      // filter by own id: admins can read every enrollment, so an unfiltered query returns many rows
+      const { data: e } = await supabase.from("enrollments").select("id").eq("course_id", id).eq("student_id", s.session.user.id).limit(1).maybeSingle();
       setEnrolled(!!e);
     }
     // RLS returns lectures only for enrolled students
@@ -87,3 +88,4 @@ export default function Course() {
     </div>
   );
 }
+
