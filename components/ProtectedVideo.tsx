@@ -16,6 +16,7 @@ export default function ProtectedVideo({
   const vid = useRef<HTMLVideoElement>(null);
   const [pos, setPos] = useState({ top: 10, left: 10 });
   const [cur, setCur] = useState(src);
+  const [fake, setFake] = useState(false);
   const resume = useRef<{ t: number; play: boolean } | null>(null);
 
   useEffect(() => { setCur(src); }, [src]);
@@ -45,12 +46,20 @@ export default function ProtectedVideo({
     }
   }
 
+  // Fullscreen on the wrapper so the watermark stays visible. If the browser
+  // has no element fullscreen (iPhone Safari), fall back to a full-window overlay.
   function fullscreen() {
     const w: any = wrap.current;
     if (!w) return;
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (w.requestFullscreen) w.requestFullscreen();
-    else if (w.webkitRequestFullscreen) w.webkitRequestFullscreen();
+    if (fake) { setFake(false); return; }
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (w.requestFullscreen) {
+      Promise.resolve(w.requestFullscreen()).catch(() => setFake(true));
+    } else if (w.webkitRequestFullscreen) {
+      try { w.webkitRequestFullscreen(); } catch { setFake(true); }
+    } else {
+      setFake(true);
+    }
   }
 
   const mark: CSSProperties = {
@@ -72,7 +81,7 @@ export default function ProtectedVideo({
   return (
     <div
       ref={wrap}
-      className="relative w-full mt-2 bg-black rounded-lg overflow-hidden"
+      className={fake ? "fixed inset-0 z-50 bg-black flex items-center justify-center" : "relative w-full mt-2 bg-black rounded-lg overflow-hidden"}
       onContextMenu={(e) => e.preventDefault()}
     >
       <video
@@ -86,7 +95,7 @@ export default function ProtectedVideo({
         onError={handleError}
         onLoadedMetadata={restore}
         onContextMenu={(e) => e.preventDefault()}
-        className="w-full bg-black"
+        className={fake ? "w-full max-h-screen bg-black" : "w-full bg-black"}
       />
       <div style={mark}>{label}</div>
       <button
@@ -94,8 +103,9 @@ export default function ProtectedVideo({
         onClick={fullscreen}
         className="absolute top-2 right-2 z-10 text-xs bg-black/60 text-white rounded px-2 py-1"
       >
-        تكبير الفيديو
+        {fake ? "إغلاق التكبير" : "تكبير الفيديو"}
       </button>
     </div>
   );
 }
+
