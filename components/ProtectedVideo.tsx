@@ -3,6 +3,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 // Video player with a moving per-student watermark, no download/PiP, no right-click.
 // Fullscreen is done on the wrapper so the watermark stays visible.
+// The native fullscreen control is disabled (nofullscreen) and a matching
+// button is overlaid where it sits, because fullscreening the <video>
+// itself would drop the watermark.
 export default function ProtectedVideo({
   src,
   label,
@@ -27,38 +30,6 @@ export default function ProtectedVideo({
     const t = setInterval(move, 4000);
     return () => clearInterval(t);
   }, []);
-
-  // Chrome's native fullscreen button puts the <video> itself in fullscreen,
-  // which would drop the watermark, and it consumes the click's user activation
-  // so we cannot re-fullscreen the wrapper afterwards. Instead intercept clicks
-  // in the button's corner (bottom-right of the player) before they reach the
-  // native controls and run the wrapper fullscreen, which keeps the watermark.
-  useEffect(() => {
-    const w = wrap.current;
-    if (!w) return;
-    const inFsZone = (e: Event) => {
-      const v = vid.current;
-      if (!v) return false;
-      const m = e as MouseEvent;
-      const r = v.getBoundingClientRect();
-      return m.clientY > r.bottom - 48 && m.clientY <= r.bottom + 4 &&
-             m.clientX > r.right - 80 && m.clientX <= r.right + 4;
-    };
-    const go = (e: Event) => {
-      if (inFsZone(e)) { e.preventDefault(); e.stopPropagation(); fullscreen(); }
-    };
-    const kill = (e: Event) => {
-      if (inFsZone(e)) { e.preventDefault(); e.stopPropagation(); }
-    };
-    w.addEventListener("pointerdown", go, true);
-    w.addEventListener("mousedown", kill, true);
-    w.addEventListener("click", kill, true);
-    return () => {
-      w.removeEventListener("pointerdown", go, true);
-      w.removeEventListener("mousedown", kill, true);
-      w.removeEventListener("click", kill, true);
-    };
-  }, [fake]);
 
   async function handleError() {
     const v = vid.current;
@@ -120,7 +91,7 @@ export default function ProtectedVideo({
         ref={vid}
         src={cur}
         controls
-        controlsList="nodownload noremoteplayback"
+        controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture
         playsInline
         preload="metadata"
@@ -136,6 +107,18 @@ export default function ProtectedVideo({
         className="absolute top-2 right-2 z-10 text-xs bg-black/60 text-white rounded px-2 py-1"
       >
         {fake ? "إغلاق التكبير" : "تكبير الفيديو"}
+      </button>
+      <button
+        type="button"
+        onClick={fullscreen}
+        aria-label="ملء الشاشة"
+        title="ملء الشاشة"
+        className="absolute z-10 flex items-center justify-center text-white"
+        style={{ right: 34, bottom: 5, width: 30, height: 32 }}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+        </svg>
       </button>
     </div>
   );
