@@ -28,23 +28,37 @@ export default function ProtectedVideo({
     return () => clearInterval(t);
   }, []);
 
-  // The native controls fullscreen the <video> itself, which would lose the
-  // watermark. Move fullscreen to the wrapper instead so the watermark stays.
+  // Chrome's native fullscreen button puts the <video> itself in fullscreen,
+  // which would drop the watermark, and it consumes the click's user activation
+  // so we cannot re-fullscreen the wrapper afterwards. Instead intercept clicks
+  // in the button's corner (bottom-right of the player) before they reach the
+  // native controls and run the wrapper fullscreen, which keeps the watermark.
   useEffect(() => {
-    function onFs() {
+    const w = wrap.current;
+    if (!w) return;
+    const inFsZone = (e: Event) => {
       const v = vid.current;
-      const w: any = wrap.current;
-      if (v && w && document.fullscreenElement === v) {
-        const back = () => {
-          if (w.requestFullscreen) Promise.resolve(w.requestFullscreen()).catch(() => {});
-          else if (w.webkitRequestFullscreen) { try { w.webkitRequestFullscreen(); } catch {} }
-        };
-        Promise.resolve(document.exitFullscreen()).then(back).catch(back);
-      }
-    }
-    document.addEventListener("fullscreenchange", onFs);
-    return () => document.removeEventListener("fullscreenchange", onFs);
-  }, []);
+      if (!v) return false;
+      const m = e as MouseEvent;
+      const r = v.getBoundingClientRect();
+      return m.clientY > r.bottom - 48 && m.clientY <= r.bottom + 4 &&
+             m.clientX > r.right - 80 && m.clientX <= r.right + 4;
+    };
+    const go = (e: Event) => {
+      if (inFsZone(e)) { e.preventDefault(); e.stopPropagation(); fullscreen(); }
+    };
+    const kill = (e: Event) => {
+      if (inFsZone(e)) { e.preventDefault(); e.stopPropagation(); }
+    };
+    w.addEventListener("pointerdown", go, true);
+    w.addEventListener("mousedown", kill, true);
+    w.addEventListener("click", kill, true);
+    return () => {
+      w.removeEventListener("pointerdown", go, true);
+      w.removeEventListener("mousedown", kill, true);
+      w.removeEventListener("click", kill, true);
+    };
+  }, [fake]);
 
   async function handleError() {
     const v = vid.current;
@@ -126,5 +140,6 @@ export default function ProtectedVideo({
     </div>
   );
 }
+
 
 
