@@ -28,6 +28,24 @@ export default function ProtectedVideo({
     return () => clearInterval(t);
   }, []);
 
+  // The native controls fullscreen the <video> itself, which would lose the
+  // watermark. Move fullscreen to the wrapper instead so the watermark stays.
+  useEffect(() => {
+    function onFs() {
+      const v = vid.current;
+      const w: any = wrap.current;
+      if (v && w && document.fullscreenElement === v) {
+        const back = () => {
+          if (w.requestFullscreen) Promise.resolve(w.requestFullscreen()).catch(() => {});
+          else if (w.webkitRequestFullscreen) { try { w.webkitRequestFullscreen(); } catch {} }
+        };
+        Promise.resolve(document.exitFullscreen()).then(back).catch(back);
+      }
+    }
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
   async function handleError() {
     const v = vid.current;
     if (!v || !onExpired) return;
@@ -88,7 +106,7 @@ export default function ProtectedVideo({
         ref={vid}
         src={cur}
         controls
-        controlsList="nodownload nofullscreen noremoteplayback"
+        controlsList="nodownload noremoteplayback"
         disablePictureInPicture
         playsInline
         preload="metadata"
@@ -108,4 +126,5 @@ export default function ProtectedVideo({
     </div>
   );
 }
+
 
