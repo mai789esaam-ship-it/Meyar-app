@@ -9,10 +9,12 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 export default function ProtectedVideo({
   src,
   label,
+  poster,
   onExpired,
 }: {
   src: string;
   label: string;
+  poster?: string;
   onExpired?: () => Promise<string | null>;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -90,6 +92,7 @@ export default function ProtectedVideo({
       <video
         ref={vid}
         src={cur}
+        poster={poster}
         controls
         controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture
