@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import ProtectedVideo from "@/components/ProtectedVideo";
+import { coverFor } from "@/lib/covers";
 
 export default function Course() {
   const { id } = useParams<{ id: string }>();
@@ -78,7 +79,7 @@ export default function Course() {
             <li key={l.id} className="card">
               <b>{l.title}</b>
               <div className="flex gap-3 text-sm underline">
-                {l.video_url && urls[l.id] && <ProtectedVideo src={urls[l.id]} label={wm} onExpired={() => refreshUrl(l.video_url)} />}
+                {l.video_url && urls[l.id] && <ProtectedVideo src={urls[l.id]} label={wm} poster={coverFor(l.title ?? "")} onExpired={() => refreshUrl(l.video_url)} />}
                 {l.zoom_url && <a href={l.zoom_url} target="_blank" rel="noreferrer">Zoom</a>}
               </div>
             </li>
